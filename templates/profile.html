@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block header %} <h1>Mon Profil - Librairie XYZ</h1> {% endblock %}
+
+{% block content %}
+    <div id="content">
+        <div class="container">
+            <h2>👤 Informations du profil</h2>
+            
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <div class="profile-info">
+                <table>
+                    <tr>
+                        <th>Prénom</th>
+                        <td>{{ user.first_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom</th>
+                        <td>{{ user.last_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Rôle</th>
+                        <td>
+                            {% if user.is_admin %}
+                                <span style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;">🔑 Administrateur</span>
+                            {% else %}
+                                <span style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;">👤 Utilisateur</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Date d'inscription</th>
+                        <td>{{ user.date_joined|date:"d/m/Y à H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Dernière connexion</th>
+                        <td>
+                            {% if user.last_login %}
+                                {{ user.last_login|date:"d/m/Y à H:i" }}
+                            {% else %}
+                                Jamais connecté
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;">
+                <a href="{% url 'edit_profile' %}" class="btn-link">
+                    <button>✏️ Modifier mon profil</button>
+                </a>
+                <a href="{% url 'change_password' %}" class="btn-link">
+                    <button class="btn-success">🔒 Changer mon mot de passe</button>
+                </a>
+                <a href="{% url 'home' %}" class="btn-link">
+                    <button class="btn-secondary">🏠 Retour à l'accueil</button>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

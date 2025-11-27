@@ -1,0 +1,51 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} - Librairie XYZ{% endblock %}</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>{% block header %}{% endblock %}</header>
+    <div id="rowDisplay">
+        <nav id="sidebar">
+            <ul>
+                {% if user.is_authenticated %}
+                    <li style="color: #fff; font-weight: 600; margin-bottom: 15px; font-size: 1.1rem;">
+                        👋 Bonjour {{ user.first_name }} {{ user.last_name }}
+                    </li>
+                    <li style="margin-bottom: 15px; padding-left: 1rem;">
+                        <span style="color: #94a3b8; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+                            {% if user.is_admin %}
+                                <span style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 600;">🔑 Administrateur</span>
+                            {% else %}
+                                <span style="background: rgba(255, 255, 255, 0.1); padding: 0.25rem 0.75rem; border-radius: 999px;">👤 Utilisateur</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li><a href="{% url 'home' %}">Accueil</a></li>
+                    <li><a href="{% url 'books' %}">Voir la liste des livres</a></li>
+                    <li><a href="{% url 'profile' %}">Mon profil</a></li>
+                    {% if user.is_admin %}
+                        <li><a href="/admin/">Administration</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'logout' %}">Déconnexion</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Connexion</a></li>
+                    <li><a href="{% url 'register' %}">Inscription</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% include 'footer.html' %}
+</body>
+</html>

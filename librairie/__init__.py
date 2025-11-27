@@ -1,0 +1,1 @@
+# SQLite est utilisé par défaut - aucune configuration supplémentaire nécessaire
