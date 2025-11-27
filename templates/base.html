@@ -9,36 +9,43 @@
     <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 </head>
 <body>
-    <header>{% block header %}{% endblock %}</header>
+    <header>
+        <div class="logo">XYZ</div>
+        {% block header %}{% endblock %}
+    </header>
     <div id="rowDisplay">
         <nav id="sidebar">
             <ul>
                 {% if user.is_authenticated %}
                     <li style="color: #fff; font-weight: 600; margin-bottom: 15px; font-size: 1.1rem;">
-                        👋 Bonjour {{ user.first_name }} {{ user.last_name }}
+                        <i class="fas fa-user-circle"></i> Bonjour {{ user.first_name }} {{ user.last_name }}
                     </li>
                     <li style="margin-bottom: 15px; padding-left: 1rem;">
                         <span style="color: #94a3b8; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.5rem;">
                             {% if user.is_admin %}
-                                <span style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 600;">🔑 Administrateur</span>
+                                <span style="background: #007BFF; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 600;"><i class="fas fa-key"></i> Administrateur</span>
                             {% else %}
-                                <span style="background: rgba(255, 255, 255, 0.1); padding: 0.25rem 0.75rem; border-radius: 999px;">👤 Utilisateur</span>
+                                <span style="background: rgba(255, 255, 255, 0.1); padding: 0.25rem 0.75rem; border-radius: 999px;"><i class="fas fa-user"></i> Utilisateur</span>
                             {% endif %}
                         </span>
                     </li>
-                    <li><a href="{% url 'home' %}">Accueil</a></li>
-                    <li><a href="{% url 'books' %}">Voir la liste des livres</a></li>
-                    <li><a href="{% url 'profile' %}">Mon profil</a></li>
+                    <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Accueil</a></li>
+                    <li><a href="{% url 'books' %}"><i class="fas fa-book"></i> Voir la liste des livres</a></li>
+                    <li><a href="{% url 'mes_emprunts' %}"><i class="fas fa-book-reader"></i> Mes emprunts</a></li>
+                    <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Mon profil</a></li>
                     {% if user.is_admin %}
-                        <li><a href="/admin/">Administration</a></li>
+                        <li><a href="{% url 'add_book' %}"><i class="fas fa-plus-circle"></i> Ajouter un livre</a></li>
+                        <li><a href="/admin/"><i class="fas fa-cog"></i> Administration</a></li>
                     {% endif %}
-                    <li><a href="{% url 'logout' %}">Déconnexion</a></li>
+                    <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
                 {% else %}
-                    <li><a href="{% url 'login' %}">Connexion</a></li>
-                    <li><a href="{% url 'register' %}">Inscription</a></li>
+                    <li><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Connexion</a></li>
+                    <li><a href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Inscription</a></li>
                 {% endif %}
             </ul>
         </nav>

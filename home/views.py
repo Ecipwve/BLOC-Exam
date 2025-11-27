@@ -1,24 +1,16 @@
 from django.shortcuts import render, redirect
-from django.db import connection
 from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import RegistrationForm, ProfileUpdateForm, PasswordChangeForm
 from .decorators import user_required
+from books.models import Book
 
 User = get_user_model()
 
 def home_view(request):
-    # Compter les livres (gérer le cas où la table n'existe pas encore)
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT COUNT(id) FROM livres")
-            books_count = cursor.fetchone()[0]
-    except Exception:
-        # Si la table n'existe pas, initialiser à 0
-        books_count = 0
-    
-    # Utiliser l'ORM Django pour compter les utilisateurs
+    # Utiliser l'ORM Django pour compter les livres et utilisateurs
+    books_count = Book.objects.count()
     users_count = User.objects.count()
     
     context = {
@@ -53,11 +45,21 @@ def register_view(request):
 @user_required
 def profile_view(request):
     """
-    Vue pour afficher le profil de l'utilisateur connecté
+    Vue pour afficher le profil de l'utilisateur connecté avec alertes d'emprunts
     """
+    from books.models import Emprunt
+    
     user = request.user
+    emprunts_actifs = Emprunt.objects.filter(
+        id_utilisateur=user,
+        date_retour_effective__isnull=True
+    )
+    emprunts_retard = [e for e in emprunts_actifs if e.is_overdue()]
+    
     context = {
         'user': user,
+        'emprunts_actifs': emprunts_actifs,
+        'emprunts_retard': emprunts_retard,
     }
     return render(request, 'profile.html', context)
 

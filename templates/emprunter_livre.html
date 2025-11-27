@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Emprunter {{ book.titre }} - Librairie XYZ{% endblock %}
+
+{% block header %} <h1>Emprunter un livre</h1> {% endblock %}
+
+{% block content %}
+<div id="content">
+    <div class="container">
+        <h2>{{ book.titre }}</h2>
+        <p><strong>Auteur :</strong> {{ book.auteur }}</p>
+        
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ form.date_retour_prevue.label_tag }}
+                {{ form.date_retour_prevue }}
+                {% if form.date_retour_prevue.help_text %}
+                    <small class="form-text">{{ form.date_retour_prevue.help_text }}</small>
+                {% endif %}
+                {% if form.date_retour_prevue.errors %}
+                    <div class="error-message">{{ form.date_retour_prevue.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div style="margin-top: 1.5rem;">
+                <button type="submit" class="btn-success"><i class="fas fa-book"></i> Confirmer l'emprunt</button>
+                <a href="{% url 'book_detail' book.id %}" class="btn-link">
+                    <button type="button" class="btn-secondary"><i class="fas fa-arrow-left"></i> Annuler</button>
+                </a>
+            </div>
+        </form>
+        
+        <div class="alert alert-info" style="margin-top: 1.5rem;">
+            <i class="fas fa-info-circle"></i> <strong>Rappel :</strong> Chaque emprunt est limité à 30 jours maximum.
+        </div>
+    </div>
+</div>
+{% endblock %}
+

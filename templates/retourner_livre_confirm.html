@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Retourner {{ emprunt.id_livre.titre }} - Librairie XYZ{% endblock %}
+
+{% block header %} <h1>Retourner un livre</h1> {% endblock %}
+
+{% block content %}
+<div id="content">
+    <div class="container">
+        <h2>Confirmer le retour</h2>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <p><strong>Livre :</strong> {{ emprunt.id_livre.titre }}</p>
+            <p><strong>Auteur :</strong> {{ emprunt.id_livre.auteur }}</p>
+            <p><strong>Date d'emprunt :</strong> {{ emprunt.date_emprunt|date:"d/m/Y" }}</p>
+            <p><strong>Date de retour prévue :</strong> {{ emprunt.date_retour_prevue|date:"d/m/Y" }}</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="margin-top: 1.5rem;">
+                <button type="submit" class="btn-success"><i class="fas fa-check"></i> Confirmer le retour</button>
+                <a href="{% url 'mes_emprunts' %}" class="btn-link">
+                    <button type="button" class="btn-secondary"><i class="fas fa-arrow-left"></i> Annuler</button>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

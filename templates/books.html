@@ -2,32 +2,41 @@
 
 {% block title %}Liste des Livres - Librairie XYZ{% endblock %}
 
-{% block header %} <h1>Liste des Livres - Librairie XYZ</h1> {% endblock %}
-
+{% block header %} <h1>Liste des Livres</h1> {% endblock %}
 
 {% block content %}
-    <table>
-        <tr>
-            <th>Image</th>
-            <th>Titre</th>
-            <th>Auteur</th>
-            <th>Date de publication</th>
-            <th>Statut</th>
-            <th>Détails</th>
-        </tr>
-    {% for book in books %}
-    <tr>
-        <td><img class="book-image" src="{{ book.7 }}" alt="{{ book.1 }}"/></td>
-        <td>{{ book.1 }}</td>
-        <td>{{ book.2 }}</td>
-        <td>{{ book.3 }}</td>
-        <td>{{ book.6 }}</td>
-        <td><a href="{% url 'book_detail' book.0 %}">Détails</a></td>
-    </tr>
-    {% empty %}
-        <tr>
-            <td colspan="6">Erreur lors de la récupération des livres.</td>
-        </tr>
-    {% endfor %}
-    </table>
+    <div id="content">
+        {% if books %}
+            <table>
+                <tr>
+                    <th>Image</th>
+                    <th>Titre</th>
+                    <th>Auteur</th>
+                    <th>Date de publication</th>
+                    <th>Statut</th>
+                    <th>Détails</th>
+                </tr>
+                {% for book in books %}
+                <tr>
+                    <td><img class="book-image" src="{{ book.photo_url }}" alt="{{ book.titre }}"/></td>
+                    <td>{{ book.titre }}</td>
+                    <td>{{ book.auteur }}</td>
+                    <td>{{ book.date_publication }}</td>
+                    <td>
+                        {% if book.statut == 'disponible' %}
+                            <span style="color: #28a745;"><i class="fas fa-check-circle"></i> Disponible</span>
+                        {% else %}
+                            <span style="color: #dc3545;"><i class="fas fa-times-circle"></i> Emprunté</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{% url 'book_detail' book.id %}"><i class="fas fa-eye"></i> Détails</a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Aucun livre disponible pour le moment.
+            </div>
+        {% endif %}
+    </div>
 {% endblock %}

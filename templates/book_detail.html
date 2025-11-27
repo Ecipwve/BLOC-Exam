@@ -1,46 +1,153 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Détails du Livre</title>
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
-    <style>
-        .book-image {
-            max-width: 30%;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1>Détails du Livre</h1>
-    </header>
-    <div class="container">
-        <div class="details">
-            <h3>{{ book.1 }}</h3>
-            <img class="book-image" src="{{ book.7 }}" alt="{{ book.1 }}">
-            <p>Auteur : {{ book.2 }}</p>
-            <p>Année de publication : {{ book.3 }}</p>
-            <p>ISBN : {{ book.4 }}</p>
-            <p>URL de l'image : {{ book.7 }}</p>
-        </div>
-        <div class="back-button">
-            <button onclick="window.location.href = '{% url 'books' %}'">Retour à la liste des livres</button>
 
-            {% if request.session.is_admin %}
-                <button onclick="window.location.href = '{% url 'edit_book' book.0 %}'">Modifier le livre</button>
-                <button onclick="showDeleteConfirmation({{ book.0 }})">Supprimer le livre</button>
+{% block title %}Détails du Livre - {{ book.titre }} - Librairie XYZ{% endblock %}
+
+{% block header %} <h1>Détails du Livre</h1> {% endblock %}
+
+{% block content %}
+<div id="content">
+    <div class="container">
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+                <img class="book-image" src="{{ book.photo_url }}" alt="{{ book.titre }}" style="max-width: 100%; height: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+            </div>
+            <div>
+                <h2>{{ book.titre }}</h2>
+                <p><strong>Auteur :</strong> {{ book.auteur }}</p>
+                <p><strong>Date de publication :</strong> {{ book.date_publication }}</p>
+                <p><strong>ISBN :</strong> {{ book.isbn }}</p>
+                <p><strong>Statut :</strong> 
+                    {% if book.statut == 'disponible' %}
+                        <span style="color: #28a745;"><i class="fas fa-check-circle"></i> Disponible</span>
+                    {% else %}
+                        <span style="color: #dc3545;"><i class="fas fa-times-circle"></i> Emprunté</span>
+                    {% endif %}
+                </p>
+                
+                {% if note_moyenne %}
+                    <p><strong>Note moyenne :</strong> 
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= note_moyenne|floatformat:0|add:"0" %}
+                                <i class="fas fa-star" style="color: #ffc107;"></i>
+                            {% else %}
+                                <i class="far fa-star" style="color: #6C757D;"></i>
+                            {% endif %}
+                        {% endfor %}
+                        ({{ note_moyenne|floatformat:1 }}/5)
+                    </p>
+                {% endif %}
+                
+                <p><strong>Description :</strong></p>
+                <p style="text-align: justify; color: var(--text-secondary);">{{ book.description }}</p>
+                
+                <div style="margin-top: 1.5rem;">
+                    {% if user.is_authenticated %}
+                        {% if book.is_available and not user_emprunt %}
+                            <a href="{% url 'emprunter_livre' book.id %}" class="btn-link">
+                                <button class="btn-success"><i class="fas fa-book"></i> Emprunter ce livre</button>
+                            </a>
+                        {% elif user_emprunt %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Vous avez déjà emprunté ce livre.
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Ce livre n'est pas disponible pour l'emprunt.
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <a href="{% url 'login' %}">Connectez-vous</a> pour emprunter ce livre.
+                        </div>
+                    {% endif %}
+                    
+                    {% if is_admin %}
+                        <a href="{% url 'edit_book' book.id %}" class="btn-link">
+                            <button class="btn-secondary"><i class="fas fa-edit"></i> Modifier</button>
+                        </a>
+                        <a href="{% url 'delete_book' book.id %}" class="btn-link">
+                            <button class="btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce livre ?');"><i class="fas fa-trash"></i> Supprimer</button>
+                        </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'books' %}" class="btn-link">
+                        <button class="btn-secondary"><i class="fas fa-arrow-left"></i> Retour à la liste</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section Évaluations -->
+        <div style="margin-top: 2rem; padding: 1.5rem; background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+            <h3><i class="fas fa-star"></i> Évaluations</h3>
+            
+            {% if user.is_authenticated %}
+                <form method="post" style="margin-bottom: 1.5rem;">
+                    {% csrf_token %}
+                    <input type="hidden" name="evaluation" value="1">
+                    <div class="form-group">
+                        {{ evaluation_form.note.label_tag }}
+                        {{ evaluation_form.note }}
+                        <button type="submit" style="margin-top: 0.5rem;"><i class="fas fa-star"></i> Noter</button>
+                    </div>
+                </form>
+            {% endif %}
+            
+            {% if evaluations %}
+                <div style="margin-top: 1rem;">
+                    {% for evaluation in evaluations %}
+                        <div style="padding: 1rem; margin-bottom: 0.5rem; background: var(--light-bg); border-radius: var(--radius-md);">
+                            <strong>{{ evaluation.utilisateur.first_name }} {{ evaluation.utilisateur.last_name }}</strong>
+                            <div>
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= evaluation.note %}
+                                        <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    {% else %}
+                                        <i class="far fa-star" style="color: #6C757D;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span style="margin-left: 0.5rem;">{{ evaluation.note }}/5</span>
+                            </div>
+                            <small style="color: var(--text-secondary);">{{ evaluation.date_creation|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-secondary);">Aucune évaluation pour le moment.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Section Commentaires -->
+        <div style="margin-top: 2rem; padding: 1.5rem; background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+            <h3><i class="fas fa-comments"></i> Commentaires</h3>
+            
+            {% if user.is_authenticated %}
+                <form method="post" style="margin-bottom: 1.5rem;">
+                    {% csrf_token %}
+                    <input type="hidden" name="commentaire" value="1">
+                    <div class="form-group">
+                        {{ commentaire_form.contenu.label_tag }}
+                        {{ commentaire_form.contenu }}
+                        <button type="submit" style="margin-top: 0.5rem;"><i class="fas fa-comment"></i> Ajouter un commentaire</button>
+                    </div>
+                </form>
+            {% endif %}
+            
+            {% if commentaires %}
+                <div style="margin-top: 1rem;">
+                    {% for commentaire in commentaires %}
+                        <div style="padding: 1rem; margin-bottom: 0.5rem; background: var(--light-bg); border-radius: var(--radius-md); border-left: 4px solid var(--primary-color);">
+                            <strong>{{ commentaire.utilisateur.first_name }} {{ commentaire.utilisateur.last_name }}</strong>
+                            <p style="margin: 0.5rem 0;">{{ commentaire.contenu }}</p>
+                            <small style="color: var(--text-secondary);"><i class="fas fa-clock"></i> {{ commentaire.date_creation|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-secondary);">Aucun commentaire pour le moment.</p>
             {% endif %}
         </div>
     </div>
-    <script>
-        function showDeleteConfirmation(bookId) {
-            if (confirm("Êtes-vous sûr de vouloir supprimer ce livre ?")) {
-                window.location.href = "{% url 'delete_book' book.0 %}";
-            }
-        }
-    </script>
-</body>
-</html>
+</div>
+{% endblock %}

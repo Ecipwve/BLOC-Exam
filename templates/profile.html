@@ -19,6 +19,20 @@
                 </div>
             {% endif %}
             
+            {% if emprunts_retard %}
+                <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Attention !</strong> Vous avez {{ emprunts_retard|length }} emprunt(s) qui dépasse(nt) 30 jours :
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        {% for emprunt in emprunts_retard %}
+                            <li><strong>{{ emprunt.id_livre.titre }}</strong> - Emprunté le {{ emprunt.date_emprunt|date:"d/m/Y" }}</li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{% url 'mes_emprunts' %}" style="margin-top: 0.5rem; display: inline-block;">
+                        <button class="btn-warning"><i class="fas fa-book-reader"></i> Voir mes emprunts</button>
+                    </a>
+                </div>
+            {% endif %}
+            
             <div class="profile-info">
                 <table>
                     <tr>
@@ -37,9 +51,9 @@
                         <th>Rôle</th>
                         <td>
                             {% if user.is_admin %}
-                                <span style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;">🔑 Administrateur</span>
+                                <span style="background: #007BFF; color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;"><i class="fas fa-key"></i> Administrateur</span>
                             {% else %}
-                                <span style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;">👤 Utilisateur</span>
+                                <span style="background: #6C757D; color: white; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block;"><i class="fas fa-user"></i> Utilisateur</span>
                             {% endif %}
                         </td>
                     </tr>
@@ -62,13 +76,16 @@
             
             <div style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;">
                 <a href="{% url 'edit_profile' %}" class="btn-link">
-                    <button>✏️ Modifier mon profil</button>
+                    <button><i class="fas fa-edit"></i> Modifier mon profil</button>
                 </a>
                 <a href="{% url 'change_password' %}" class="btn-link">
-                    <button class="btn-success">🔒 Changer mon mot de passe</button>
+                    <button class="btn-success"><i class="fas fa-lock"></i> Changer mon mot de passe</button>
+                </a>
+                <a href="{% url 'mes_emprunts' %}" class="btn-link">
+                    <button class="btn-secondary"><i class="fas fa-book-reader"></i> Mes emprunts</button>
                 </a>
                 <a href="{% url 'home' %}" class="btn-link">
-                    <button class="btn-secondary">🏠 Retour à l'accueil</button>
+                    <button class="btn-secondary"><i class="fas fa-home"></i> Retour à l'accueil</button>
                 </a>
             </div>
         </div>
